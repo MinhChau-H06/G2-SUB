@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUẢN LÝ MÃ HÀNG G2 SUB</title>
+<style>
+:root { --primary: #1e3a8a; --primary-light: #2563eb; --inlet: #0369a1; --outlet: #b45309; --bg: #f1f5f9; }
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+body { margin: 0; background: var(--bg); color: #1e293b; }
+header { background: var(--primary); color: #fff; padding: 14px; text-align: center; font-size: 18px; font-weight: 700; }
+.tabs { display: flex; background: #e2e8f0; border-bottom: 1px solid #cbd5e1; }
+.tab-btn { flex: 1; padding: 12px; border: none; background: transparent; font-size: 15px; font-weight: 600; color: #475569; cursor: pointer; }
+.tab-btn.active { background: #fff; color: var(--primary); border-bottom: 3px solid var(--primary); }
+.container { max-width: 1300px; margin: 0 auto; padding: 14px; }
+.hidden { display: none !important; }
+.panel { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px; }
+.filter-group { display: flex; gap: 8px; margin-bottom: 10px; }
+.filter-btn { flex: 1; padding: 8px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.filter-btn.active { background: var(--primary-light); color: #fff; border-color: var(--primary-light); }
+.search-wrap { display: flex; gap: 8px; }
+.search-input { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #94a3b8; border-radius: 8px; outline: none; }
+.search-input:focus { border-color: var(--primary-light); }
+.clear-btn { padding: 0 14px; background: #e2e8f0; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.status-text { text-align: center; color: #64748b; font-size: 14px; margin: 24px 0; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.card { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border-left: 5px solid var(--primary); }
+.card.type-INLET { border-left-color: var(--inlet); }
+.card.type-OUTLET { border-left-color: var(--outlet); }
+.card-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
+.part-title { font-size: 17px; font-weight: 700; color: #0f172a; }
+.badge { padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: 700; color: #fff; }
+.badge-INLET { background: var(--inlet); }
+.badge-OUTLET { background: var(--outlet); }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 13px; margin-bottom: 10px; }
+.spec-item span { color: #64748b; display: block; font-size: 11px; }
+.mgmt-ro { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; font-size: 13px; }
+.mgmt-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.pill-yes { background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+.pill-no { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; background: #fff; padding: 12px; border-radius: 8px; align-items: center; }
+.mgmt-search { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; min-width: 180px; flex: 1; }
+.btn { padding: 8px 12px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; color: #fff; }
+.btn-blue { background: var(--primary-light); }
+.btn-green { background: #16a34a; }
+.btn-purple { background: #7c3aed; }
+.btn-gray { background: #475569; }
+.table-wrap { overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
+table { width: 100%; border-collapse: collapse; min-width: 1400px; font-size: 12px; }
+th, td { border: 1px solid #cbd5e1; padding: 4px; text-align: center; }
+th { background: #1e3a8a; color: #fff; position: sticky; top: 0; z-index: 2; padding: 8px 5px; }
+th.c-edit { background: #047857; }
+th.c-in { background: #b45309; }
+td input { width: 100%; min-width: 85px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; text-align: center; }
+td input:focus { border-color: var(--primary-light); background: #eff6ff; outline: none; }
+td select { padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-weight: 700; }
+.toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 100; }
+.toast.show { opacity: 1; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal-box { background: #fff; padding: 18px; border-radius: 10px; width: 92%; max-width: 500px; }
+.modal-box textarea { width: 100%; height: 120px; margin: 10px 0; padding: 8px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<header>QUẢN LÝ MÃ HÀNG G2 SUB</header>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabSearchBtn">🔍 Tra cứu mã hàng</button>
+  <button class="tab-btn" id="tabMgmtBtn">⚙️ Mục quản lý & Chỉnh sửa</button>
+</div>
+
+<div class="container" id="searchView">
+  <div class="panel">
+    <div class="filter-group">
+      <button class="filter-btn active" data-type="ALL">Tất cả</button>
+      <button class="filter-btn" data-type="OUTLET">OUTLET</button>
+      <button class="filter-btn" data-type="INLET">INLET</button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="Nhập Outlet / Inlet Part Number hoặc Mã hàng...">
+      <button class="clear-btn" id="clearSearchBtn">Xóa</button>
+    </div>
+  </div>
+  <div id="searchStatus" class="status-text">Nhập mã hàng hoặc Part Number để hiển thị thông số.</div>
+  <div id="resultsContainer" class="cards-grid"></div>
+</div>
+
+<div class="container hidden" id="mgmtView">
+  <div class="toolbar">
+    <select id="mgmtTypeFilter" style="padding:8px;border-radius:6px;border:1px solid #cbd5e1;">
+      <option value="ALL">Tất cả (OUTLET & INLET)</option>
+      <option value="OUTLET">Chỉ OUTLET</option>
+      <option value="INLET">Chỉ INLET</option>
+    </select>
+    <input type="text" id="mgmtSearchInput" class="mgmt-search" placeholder="Lọc nhanh mã cần sửa...">
+    <button class="btn btn-blue" id="addRowBtn">+ Thêm mã mới</button>
+    <button class="btn btn-purple" id="openSyncBtn">📲 Chuyển sang ĐT</button>
+    <button class="btn btn-green" id="exportCsvBtn">📥 Xuất Excel</button>
+    <button class="btn btn-gray" id="resetDataBtn">↺ Khôi phục gốc</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th><th>Loại</th><th>Mã hàng (품번)</th><th>Sub Part Number</th><th>Shell (쉘)</th><th>Plate</th><th>Pipe</th><th>End Cover</th><th>Insulator</th>
+          <th class="c-edit">Pin</th><th class="c-edit">Máy Cover</th>
+          <th class="c-in">Cover 1</th><th class="c-in">Cover 2</th><th class="c-in">Insulator 1</th><th class="c-in">Insulator 2</th><th>Xóa</th>
+        </tr>
+      </thead>
+      <tbody id="mgmtBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal hidden" id="syncModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Đồng bộ dữ liệu sang Điện thoại</h3>
+    <p style="font-size:13px;color:#475569;">1. Bấm <b>Sao chép mã</b> và gửi qua Zalo/KakaoTalk sang điện thoại.<br>2. Trên điện thoại, mở file này → vào <b>Mục quản lý</b> → dán vào ô dưới và bấm <b>Nạp dữ liệu</b>.</p>
+    <textarea id="syncText"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-blue" id="copySyncBtn">📋 Sao chép mã</button>
+      <button class="btn btn-green" id="importSyncBtn">✅ Nạp dữ liệu</button>
+      <button class="btn btn-gray" id="closeSyncBtn">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="saveToast">✓ Đã tự động lưu thay đổi</div>
+
+<script>
+const csvData = `OUTLET|240103-01107D|240103-01510|SJSH00244-s1|SJCS00230|SJPI00616|SJCV00465|SJIN00200
+OUTLET|240103-01108E|240103-01507|SJSH00243-s1|SJCS00230|SJPI00585|SJCV00465|SJIN00200
+OUTLET|240103-01109E|240103-01588|SJSH00288-s1|SJCS00230|SJPI00676|SJCV00465|SJIN00200
+OUTLET|240103-01223C|240103-01952|SJSH00269-s1|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01299E|240103-01705|SJSH00289-s1|SJCS00230|SJPI01299|SJCV00465|SJIN00200
+OUTLET|240103-01346E|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01347C|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01348D|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01350E|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01351C|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01352D|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01353B|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01354F|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01355D|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01356D|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01357C|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01360F|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01369C|240103-01593|SJSH00299-s1|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01377D|240103-01513A|SJSH00339-s1|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01377E|240103-01513A|SJSH00339-s1|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01392E|240103-01547|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01437C|240103-01547|SJSH00323|SJCS00230|SJPI00585|SJCV00465|SJIN00200
+OUTLET|240103-01500B|240103-01510|SJSH00244-s1|SJCS00230|SJPI00616|SJCV00465|SJIN00200
+OUTLET|240103-01517B|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-01535C|240103-01726A|SJSH00402-s1|SJPL00110|SJPI01635-S|SJCV01094|SJIN00370
+OUTLET|240103-01569A|240103-01591|SJSH00323|SJCS00230|SJPI00676|SJCV00465|SJIN00200
+OUTLET|240103-01577D|240103-01726A|SJSH00402-s1|SJPL00110|SJPI01635-S|SJCV01094|SJIN00370
+OUTLET|240103-01598C|240103-01704|SJSH00289-s1|SJCS00230|SJPI01210|SJCV00465|SJIN00200
+OUTLET|240103-01633C|240103-01750|SJSH00288-s|SJCS00230|SJPI00676|SJCV00465|SJIN00200
+OUTLET|240103-01711C|240103-02336|SJSH00458-s1|SJCS00230|SJPI01230|SJCV00465|SJIN00200
+OUTLET|240103-01743A|240103-01848|SJSH00323|SJCS00230|SJPI01214|SJCV00465|SJIN00200
+OUTLET|240103-01775B|240103-01882|SJSH00323|SJCS00230|SJPI01214|SJCV00465|SJIN00200
+OUTLET|240103-01862C|240103-02220|SJSH00323|SJCS00230|SJPI01297|SJCV00465|SJIN00200
+OUTLET|240103-02048C|240103-02183|SJSH00498-s1|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02049B|240103-02186|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02214A|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02333B|240103-02442|SJSH00529|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02334A|240103-02442|SJSH00529|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02392B|240103-02616|SJSH00498-o|SJCS00230|SJPI01681|SJCV00465|SJIN00200
+OUTLET|240103-02473A|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02535B|240103-02582|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02639A|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02665A|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02669A|240103-01882|SJSH00323|SJCS00230|SJPI01214|SJCV00465|SJIN00200
+OUTLET|240103-02734|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02735|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02786A|240103-02790A|SJSH00323|SJCS00230|SJPI00585|SJCV00465|SJIN00200
+OUTLET|240103-02823|240103-01803|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-02861A|240103-01882|SJSH00323|SJCS00230|SJPI01214|SJCV00465|SJIN00200
+OUTLET|240103-02865|240103-01882|SJSH00323|SJCS00230|SJPI01214|SJCV00465|SJIN00200
+OUTLET|240103-03040|240103-01513A|SJSH00339-s1|SJCS00230|SJPI00585|SJCV00465|SJIN00200
+OUTLET|240103-03136|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-03138|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-03140|240103-01466|SJSH00323|SJCS00230|SJPI00614|SJCV00465|SJIN00200
+OUTLET|240103-03242|240103-01882|SJSH00323|SJCS00230|SJPI01214|SJCV00465|SJIN00200
+INLET|240103-01107D|240103-01508A|SJSH00231|SJCS00230|SJPI00593-S|SJCV00465|SJIN00200
+INLET|240103-01108E|240103-01505B|SJSH00231|SJCS00230|SJPI00588-S|SJCV00465|SJIN00200
+INLET|240103-01109E|240103-01586B|SJSH00231|SJCS00230|SJPI00584|SJCV00465|SJIN00200
+INLET|240103-01223C|240103-01951A|SJSH00231|SJCS00230|SJPI00677-S|SJCV00465|SJIN00200
+INLET|240103-01299E|240103-01702A|SJSH00290|SJEP00081|SJPI01111-S|SJCV00783|SJIN00370
+INLET|240103-01346E|240103-01464B|SJSH00231|SJCS00230|SJPI00708-S|SJCV00465|SJIN00200
+INLET|240103-01347C|240103-01467B|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-01348D|240103-01469|SJSH00231|SJCS00230|SJPI00708-S|SJCV00465|SJIN00200
+INLET|240103-01350E|240103-01471B|SJSH00231|SJCS00230|SJPI00707-S|SJCV00465|SJIN00200
+INLET|240103-01351C|240103-01467B|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-01352D|240103-01474|SJSH00231|SJCS00230|SJPI00707-S|SJCV00465|SJIN00200
+INLET|240103-01353B|240103-01475|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-01354F|240103-01544B|SJSH00231|SJCS00230|SJPI00709-S|SJCV00465|SJIN00200
+INLET|240103-01355D|240103-02766|SJSH00231|SJCS00230|SJPI00709-S|SJCV00465|SJIN00200
+INLET|240103-01356D|240103-01556|SJSH00231|SJCS00230|SJPI00709-S|SJCV00465|SJIN00200
+INLET|240103-01357C|240103-01475|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-01360F|240103-01542B|SJSH00231|SJCS00230|SJPI00708-S|SJCV00465|SJIN00200
+INLET|240103-01369C|240103-01592B|SJSH00231|SJCS00230|SJPI00584|SJCV00465|SJIN00200
+INLET|240103-01377D|240103-01511B|SJSH00231|SJCS00230|SJPI00711-S|SJCV00465|SJIN00200
+INLET|240103-01377E|240103-01511B|SJSH00231|SJCS00230|SJPI00711-S|SJCV00465|SJIN00200
+INLET|240103-01392E|240103-02519A|SJSH00231|SJCS00230|SJPI00707-S|SJCV00465|SJIN00200
+INLET|240103-01437C|240103-02521|SJSH00231|SJCS00230|SJPI00707-S|SJCV00465|SJIN00200
+INLET|240103-01500B|240103-01953A|SJSH00231|SJCS00230|SJPI00998-S|SJCV00465|SJIN00200
+INLET|240103-01517B|240103-01801A|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-01535C|240103-01727A|SJSH00231|SJCS00230|SJFL00389-S|SJCV00465|SJIN00200
+INLET|240103-01569A|240103-01589|SJSH00231|SJCS00230|SJPI00584|SJCV00465|SJIN00200
+INLET|240103-01577D|240103-01725B|SJSH00231|SJCS00230|SJPI01364-S|SJCV00465|SJIN00200
+INLET|240103-01598C|240103-01702A|SJSH00290|SJEP00081|SJPI01111-S|SJCV00783|SJIN00370
+INLET|240103-01633C|240103-01748B|SJSH00231|SJCS00230|SJPI00584|SJCV00465|SJIN00200
+INLET|240103-01711C|240103-01748B|SJSH00231|SJCS00230|SJPI00584|SJCV00465|SJIN00200
+INLET|240103-01743A|240103-01846|SJSH00231|SJCS00230|SJPI01213|SJCV00465|SJIN00200
+INLET|240103-01775B|240103-01880A|SJSH00231|SJCS00230|SJPI01213|SJCV00465|SJIN00200
+INLET|240103-01862C|240103-02218|SJSH00290|SJEP00081|SJPI01357-S|SJCV00783|SJIN00370
+INLET|240103-02048C|240103-02181A|SJSH00290|SJEP00081|SJPI01390-S|SJCV00783|SJIN00370
+INLET|240103-02049B|240103-02184|SJSH00290|SJEP00081|SJPI01390-S|SJCV00783|SJIN00370
+INLET|240103-02214A|240103-02393|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-02333B|240103-02440A|SJSH00231|SJCS00230|SJPI01595-S|SJCV00465|SJIN00200
+INLET|240103-02334A|240103-02446|SJSH00231|SJCS00230|SJPI01595-S|SJCV00465|SJIN00200
+INLET|240103-02392B|240103-02614A|SJSH00290|SJEP00081|SJPI01111-S|SJCV00783|SJIN00370
+INLET|240103-02473A|240103-02474|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-02535B|240103-02536A|SJSH00290|SJEP00081|SJPI01019-O|SJCV00783|SJIN00370
+INLET|240103-02639A|240103-02519A|SJSH00231|SJCS00230|SJPI00707-S|SJCV00465|SJIN00200
+INLET|240103-02665A|240103-02667A|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-02669A|240103-01880A|SJSH00231|SJCS00230|SJPI01213|SJCV00465|SJIN00200
+INLET|240103-02734|240103-02393|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-02735|240103-02393|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-02786A|240103-02789A|SJSH00231|SJCS00230|SJPI00711-S|SJCV00465|SJIN00200
+INLET|240103-02823|240103-02474|SJSH00290|SJEP00081|SJPI01019-S|SJCV00783|SJIN00370
+INLET|240103-02861A|240103-02863|SJSH00231|SJCS00230|SJPI01213|SJCV00465|SJIN00200
+INLET|240103-02865|240103-02869|SJSH00231|SJCS00230|SJPI01213|SJCV00465|SJIN00200
+INLET|240103-03040|240103-03041|SJSH00231|SJCS00230|SJPI00711-S|SJCV00465|SJIN00200
+INLET|240103-03136|240103-01467B|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-03138|240103-01467B|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-03140|240103-01475|SJSH00231|SJCS00230|SJPI00678-S|SJCV00465|SJIN00200
+INLET|240103-03242|240103-01880A|SJSH00231|SJCS00230|SJPI01213|SJCV00465|SJIN00200`;
+const KEY = 'G2_SUB_WORK_V1';
+let data = JSON.parse(localStorage.getItem(KEY)) || csvData.trim().split('\n').map(line => {
+const c = line.split('|');
+return {
+type: c.at(0), part: c.at(1), sub: c.at(2), shell: c.at(3),
+plate: c.at(4), pipe: c.at(5), cover: c.at(6), ins: c.at(7),
+pin: "Không", machine: "Máy 1", c1: "", c2: "", i1: "", i2: ""
+};
+});
+let curFilter = 'ALL', toastT;
+function save() {
+localStorage.setItem(KEY, JSON.stringify(data));
+const t = document.getElementById('saveToast');
+t.classList.add('show');
+clearTimeout(toastT);
+toastT = setTimeout(() => t.classList.remove('show'), 1500);
+}
+function el(tag, props, children) {
+const node = document.createElement(tag);
+if (props) Object.assign(node, props);
+if (children) children.forEach(c => {
+if (c !== null && c !== undefined) {
+node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+}
+});
+return node;
+}
+function switchTab(t) {
+document.getElementById('searchView').classList.toggle('hidden', t !== 'search');
+document.getElementById('mgmtView').classList.toggle('hidden', t !== 'mgmt');
+document.getElementById('tabSearchBtn').classList.toggle('active', t === 'search');
+document.getElementById('tabMgmtBtn').classList.toggle('active', t === 'mgmt');
+if (t === 'mgmt') renderTable(); else doSearch();
+}
+function doSearch() {
+const q = document.getElementById('searchInput').value.trim().toUpperCase();
+const box = document.getElementById('resultsContainer');
+const st = document.getElementById('searchStatus');
+box.innerHTML = '';
+if (!q) {
+st.textContent = 'Nhập mã hàng hoặc Part Number để hiển thị thông số.';
+return;
+}
+let outCount = 0, inCount = 0;
+const res = data.map(x => ({ ...x, stt: x.type === 'OUTLET' ? ++outCount : ++inCount })).filter(x => (curFilter === 'ALL' || x.type === curFilter) && (x.part + ' ' + x.sub + ' ' + x.shell + ' ' + x.pipe).toUpperCase().includes(q));
+if (!res.length) {
+st.textContent = 'Không tìm thấy kết quả khớp với "' + q + '".';
+return;
+}
+st.textContent = 'Tìm thấy ' + res.length + ' kết quả trùng khớp (Chế độ chỉ xem):';
+res.forEach(x => {
+const specs = [
+{ k: 'Mã hàng (품번)', v: x.part }, { k: 'Shell (쉘)', v: x.shell },
+{ k: 'Plate', v: x.plate }, { k: 'Pipe', v: x.pipe },
+{ k: 'End Cover', v: x.cover }, { k: 'Insulator', v: x.ins }
+].map(s => el('div', { className: 'spec-item' }, [el('span', {}, [s.k]), el('strong', {}, [s.v])]));
+const card = el('div', { className: 'card type-' + x.type }, [
+el('div', { className: 'card-head' }, [
+el('div', {}, [el('div', { style: 'font-size:11px;color:#64748b;' }, ['Sub Part Number']), el('div', { className: 'part-title' }, [x.sub])]),
+el('span', { className: 'badge badge-' + x.type }, ['#' + x.stt + ' ' + x.type])
+]),
+el('div', { className: 'spec-grid' }, specs),
+el('div', { className: 'mgmt-ro' }, [
+el('div', { className: 'mgmt-row' }, [
+el('span', {}, ['Pin: ', el('strong', { className: x.pin === 'Có' ? 'pill-yes' : 'pill-no' }, [x.pin])]),
+el('span', {}, ['Máy Cover: ', el('strong', {}, [x.machine])])
+]),
+el('div', { className: 'mgmt-row' }, [
+el('span', {}, ['Cover 1: ', el('strong', {}, [x.c1 || '-'])]),
+el('span', {}, ['Cover 2: ', el('strong', {}, [x.c2 || '-'])])
+]),
+el('div', { className: 'mgmt-row' }, [
+el('span', {}, ['Insulator 1: ', el('strong', {}, [x.i1 || '-'])]),
+el('span', {}, ['Insulator 2: ', el('strong', {}, [x.i2 || '-'])])
+])
+])
+]);
+box.appendChild(card);
+});
+}
+function makeSelect(options, val, onChange) {
+const sel = el('select', { onchange: e => onChange(e.target.value) });
+options.forEach(o => {
+const opt = el('option', { value: o, selected: o === val }, [o]);
+sel.appendChild(opt);
+});
+return sel;
+}
+function makeInput(val, placeholder, bold, onChange) {
+return el('input', {
+type: 'text', value: val || '', placeholder: placeholder || '',
+style: bold ? 'font-weight:bold;' : '',
+onchange: e => onChange(e.target.value.trim())
+});
+}
+function renderTable() {
+const tb = document.getElementById('mgmtBody');
+const tf = document.getElementById('mgmtTypeFilter').value;
+const q = document.getElementById('mgmtSearchInput').value.trim().toUpperCase();
+tb.innerHTML = '';
+let n = 0;
+data.forEach((x, i) => {
+if (tf !== 'ALL' && x.type !== tf) return;
+if (q && !(x.part + ' ' + x.sub + ' ' + x.shell + ' ' + x.plate + ' ' + x.pipe + ' ' + x.cover + ' ' + x.ins).toUpperCase().includes(q)) return;
+n++;
+const pinSel = makeSelect(['Có', 'Không'], x.pin, v => { data.at(i).pin = v; save(); renderTable(); });
+pinSel.style.background = x.pin === 'Có' ? '#dcfce7' : '#fee2e2';
+const tr = el('tr', {}, [
+el('td', {}, [String(n)]),
+el('td', {}, [makeSelect(['OUTLET', 'INLET'], x.type, v => { data.at(i).type = v; save(); renderTable(); })]),
+el('td', {}, [makeInput(x.part, '', true, v => { data.at(i).part = v; save(); })]),
+el('td', {}, [makeInput(x.sub, '', true, v => { data.at(i).sub = v; save(); })]),
+el('td', {}, [makeInput(x.shell, '', false, v => { data.at(i).shell = v; save(); })]),
+el('td', {}, [makeInput(x.plate, '', false, v => { data.at(i).plate = v; save(); })]),
+el('td', {}, [makeInput(x.pipe, '', false, v => { data.at(i).pipe = v; save(); })]),
+el('td', {}, [makeInput(x.cover, '', false, v => { data.at(i).cover = v; save(); })]),
+el('td', {}, [makeInput(x.ins, '', false, v => { data.at(i).ins = v; save(); })]),
+el('td', {}, [pinSel]),
+el('td', {}, [makeSelect(['Máy 1', 'Máy 2'], x.machine, v => { data.at(i).machine = v; save(); })]),
+el('td', {}, [makeInput(x.c1, 'Cover 1', false, v => { data.at(i).c1 = v; save(); })]),
+el('td', {}, [makeInput(x.c2, 'Cover 2', false, v => { data.at(i).c2 = v; save(); })]),
+el('td', {}, [makeInput(x.i1, 'Ins 1', false, v => { data.at(i).i1 = v; save(); })]),
+el('td', {}, [makeInput(x.i2, 'Ins 2', false, v => { data.at(i).i2 = v; save(); })]),
+el('td', {}, [el('button', { className: 'del-btn', onclick: () => { if (confirm('Xóa mã ' + x.part + '?')) { data.splice(i, 1); save(); renderTable(); } } }, ['X'])])
+]);
+tb.appendChild(tr);
+});
+}
+document.getElementById('tabSearchBtn').onclick = () => switchTab('search');
+document.getElementById('tabMgmtBtn').onclick = () => switchTab('mgmt');
+document.querySelectorAll('.filter-btn').forEach(b => {
+b.onclick = () => {
+curFilter = b.dataset.type;
+document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+b.classList.add('active');
+doSearch();
+};
+});
+document.getElementById('searchInput').oninput = doSearch;
+document.getElementById('clearSearchBtn').onclick = () => { document.getElementById('searchInput').value = ''; doSearch(); };
+document.getElementById('mgmtTypeFilter').onchange = renderTable;
+document.getElementById('mgmtSearchInput').oninput = renderTable;
+document.getElementById('addRowBtn').onclick = () => {
+data.unshift({ type: "OUTLET", part: "240103-NEW", sub: "", shell: "", plate: "SJCS00230", pipe: "", cover: "SJCV00465", ins: "SJIN00200", pin: "Không", machine: "Máy 1", c1: "", c2: "", i1: "", i2: "" });
+save(); renderTable();
+};
+document.getElementById('resetDataBtn').onclick = () => { if (confirm('Khôi phục dữ liệu gốc?')) { localStorage.removeItem(KEY); location.reload(); } };
+document.getElementById('exportCsvBtn').onclick = () => {
+let c = '\uFEFFSTT,Loai,Ma_Hang,Sub_Part_Number,Shell,Plate,Pipe,End_Cover,Insulator,Pin,May_Cover,Cover_1,Cover_2,Insulator_1,Insulator_2\n';
+data.forEach((r, i) => c += [i + 1, r.type, r.part, r.sub, r.shell, r.plate, r.pipe, r.cover, r.ins, r.pin, r.machine, r.c1, r.c2, r.i1, r.i2].join(',') + '\n');
+const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/csv;charset=utf-8;' })); a.download = 'Quan_Ly_Ma_Hang_G2_SUB.csv'; a.click();
+};
+document.getElementById('openSyncBtn').onclick = () => { document.getElementById('syncText').value = JSON.stringify(data); document.getElementById('syncModal').classList.remove('hidden'); };
+document.getElementById('closeSyncBtn').onclick = () => document.getElementById('syncModal').classList.add('hidden');
+document.getElementById('copySyncBtn').onclick = () => { const t = document.getElementById('syncText'); t.select(); document.execCommand('copy'); alert('Đã sao chép mã dữ liệu!'); };
+document.getElementById('importSyncBtn').onclick = () => {
+try {
+const p = JSON.parse(document.getElementById('syncText').value.trim());
+if (Array.isArray(p)) { data = p; save(); renderTable(); document.getElementById('syncModal').classList.add('hidden'); alert('Đã nạp dữ liệu thành công!'); }
+} catch (e) { alert('Mã không hợp lệ!'); }
+};
+</script>
+</body>
+</html>
